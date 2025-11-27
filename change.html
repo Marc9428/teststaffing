@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Staffing équipe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-top: 0;
+    }
+
+    .subtitle {
+      color: #9ca3af;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.8);
+      border: 1px solid #1f2937;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #111827;
+      border: 1px solid #374151;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 600px) {
+      form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    input, select {
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #0ea5e9;
+      background: #02091a;
+    }
+
+    input::placeholder {
+      color: #6b7280;
+    }
+
+    .field-inline {
+      display: flex;
+      gap: 8px;
+    }
+
+    .field-inline .field {
+      flex: 1;
+    }
+
+    .full-row {
+      grid-column: 1 / -1;
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+      gap: 8px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      background: #0ea5e9;
+      color: #ecfeff;
+      font-weight: 500;
+      box-shadow: 0 12px 25px rgba(56, 189, 248, 0.35);
+      transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background 0.1s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 35px rgba(56, 189, 248, 0.45);
+      background: #06b6d4;
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.9);
+    }
+
+    button.secondary {
+      background: #111827;
+      color: #e5e7eb;
+      box-shadow: none;
+      border: 1px solid #374151;
+    }
+
+    button.secondary:hover {
+      background: #020617;
+      box-shadow: none;
+    }
+
+    .table-wrapper {
+      max-height: 330px;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid #1f2937;
+      background: radial-gradient(circle at top left, #0b1120 0, #020617 38%, #020617 100%);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 100%;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: #020617;
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #111827;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #9ca3af;
+      background: #020617;
+    }
+
+    tbody tr:hover {
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid #1f2937;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .pill-project {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(8, 47, 73, 0.6);
+    }
+
+    .pill-person {
+      border-color: rgba(129, 140, 248, 0.7);
+      background: rgba(30, 64, 175, 0.6);
+    }
+
+    .percent {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .percent-high {
+      color: #f97316;
+    }
+
+    .percent-critical {
+      color: #f97316;
+      font-weight: 600;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      color: #9ca3af;
+    }
+
+    .tag.over {
+      border-color: rgba(248, 113, 113, 0.8);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.5);
+    }
+
+    .tag.free {
+      border-color: rgba(45, 212, 191, 0.8);
+      color: #a7f3d0;
+      background: rgba(6, 78, 59, 0.55);
+    }
+
+    .summary-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .summary-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-person {
+      font-size: 0.9rem;
+    }
+
+    .summary-projects {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .muted {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid #111827;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      margin-right: 4px;
+      background: #22c55e;
+    }
+
+    .chip-dot.warn {
+      background: #f97316;
+    }
+
+    .chip-dot.crit {
+      background: #ef4444;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .toolbar input {
+      max-width: 180px;
+      font-size: 0.8rem;
+      padding-block: 4px;
+    }
+
+    .empty-state {
+      padding: 14px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .danger {
+      color: #fecaca;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Staffing de l'équipe</h1>
+    <div class="subtitle">
+      Saisie des allocations par personne / projet, avec calcul automatique de la charge.
+    </div>
+
+    <div class="grid">
+      <!-- Colonne gauche : formulaire -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Ajouter une allocation</h2>
+          <span class="badge">Saisie rapide</span>
+        </div>
+        <form id="allocation-form">
+          <div class="field">
+            <label for="person">Personne</label>
+            <input id="person" type="text" placeholder="Ex : Alice Dupont" required />
+          </div>
+
+          <div class="field">
+            <label for="project">Projet</label>
+            <input id="project" type="text" placeholder="Ex : Migration CRM" required />
+          </div>
+
+          <div class="field">
+            <label for="percent">% du temps</label>
+            <input id="percent" type="number" min="0" max="150" step="5" placeholder="Ex : 40" required />
+          </div>
+
+          <div class="field">
+            <label for="capacity">Capacité (optionnel)</label>
+            <select id="capacity">
+              <option value="">100 % (par défaut)</option>
+              <option value="80">80 % (4j/semaine)</option>
+              <option value="50">50 %</option>
+            </select>
+          </div>
+
+          <div class="field-inline full-row">
+            <div class="field">
+              <label for="start">Début (optionnel)</label>
+              <input id="start" type="date" />
+            </div>
+            <div class="field">
+              <label for="end">Fin (optionnel)</label>
+              <input id="end" type="date" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="secondary" id="reset-btn">Réinitialiser</button>
+            <button type="submit">
+              + Ajouter
+            </button>
+          </div>
+        </form>
+        <div class="muted">
+          Astuce : utilise les mêmes noms de personnes à chaque fois pour que les totaux se regroupent bien.
+        </div>
+      </section>
+
+      <!-- Colonne droite : résumé par personne -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Vue par personne</h2>
+          <span class="badge" id="summary-badge">—</span>
+        </div>
+        <ul class="summary-list" id="summary-list"></ul>
+        <div class="muted">
+          <span class="chip">
+            <span class="chip-dot"></span> &lt; 90 % : ok
+          </span>
+          <span class="chip">
+            <span class="chip-dot warn"></span> 90–100 % : chargé
+          </span>
+          <span class="chip">
+            <span class="chip-dot crit"></span> &gt; 100 % : sur-alloué
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tableau détaillé -->
+    <section class="card" style="margin-top: 16px;">
+      <div class="card-header">
+        <h2>Staffing détaillé</h2>
+        <span class="badge" id="rows-badge">0 ligne</span>
+      </div>
+
+      <div class="toolbar">
+        <input id="search-input" type="text" placeholder="Filtrer par personne ou projet..." />
+        <button type="button" class="secondary" id="clear-storage-btn">
+          Vider les données
+        </button>
+      </div>
+
+      <div class="table-wrapper" id="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Personne</th>
+              <th>Projet</th>
+              <th>%</th>
+              <th>Capacité</th>
+              <th>Début</th>
+              <th>Fin</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="allocation-tbody">
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="empty-state">
+        Aucune allocation pour l'instant. Ajoute une ligne à gauche pour commencer.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // --- Stockage ---
+    const STORAGE_KEY = "staffing_allocations_v1";
+
+    function loadAllocations() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed;
+      } catch (e) {
+        console.error("Erreur de lecture localStorage", e);
+        return [];
+      }
+    }
+
+    function saveAllocations(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    // --- État ---
+    let allocations = loadAllocations();
+    let currentFilter = "";
+
+    // --- Helpers ---
+    function formatDate(dateStr) {
+      if (!dateStr) return "—";
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return "—";
+      const day = String(d.getDate()).padStart(2, "0");
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      return `${day}/${month}/${d.getFullYear()}`;
+    }
+
+    function pluralize(count, singular, plural) {
+      return count + " " + (count > 1 ? plural : singular);
+    }
+
+    function getCapacityLabel(capacity) {
+      if (!capacity) return "100 %";
+      return capacity + " %";
+    }
+
+    // --- Rendu du tableau ---
+    const tbodyEl = document.getElementById("allocation-tbody");
+    const emptyStateEl = document.getElementById("empty-state");
+    const rowsBadgeEl = document.getElementById("rows-badge");
+
+    function renderTable() {
+      const filtered = allocations.filter((a) => {
+        if (!currentFilter.trim()) return true;
+        const f = currentFilter.toLowerCase();
+        return (
+          a.person.toLowerCase().includes(f) ||
+          a.project.toLowerCase().includes(f)
+        );
+      });
+
+      tbodyEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyStateEl.style.display = "block";
+      } else {
+        emptyStateEl.style.display = "none";
+      }
+
+      rowsBadgeEl.textContent = pluralize(allocations.length, "ligne", "lignes");
+
+      for (const allocation of filtered) {
+        const tr = document.createElement("tr");
+
+        const tdPerson = document.createElement("td");
+        tdPerson.innerHTML = `<span class="pill pill-person">${allocation.person}</span>`;
+
+        const tdProject = document.createElement("td");
+        tdProject.innerHTML = `<span class="pill pill-project">${allocation.project}</span>`;
+
+        const tdPercent = document.createElement("td");
+        const p = Number(allocation.percent) || 0;
+        let percentClass = "percent";
+        if (p >= 90 && p <= 100) {
+          percentClass += " percent-high";
+        } else if (p > 100) {
+          percentClass += " percent-critical";
+        }
+        tdPercent.innerHTML = `<span class="${percentClass}">${p}%</span>`;
+
+        const tdCapacity = document.createElement("td");
+        tdCapacity.textContent = getCapacityLabel(allocation.capacity);
+
+        const tdStart = document.createElement("td");
+        tdStart.textContent = formatDate(allocation.start);
+
+        const tdEnd = document.createElement("td");
+        tdEnd.textContent = formatDate(allocation.end);
+
+        const tdActions = document.createElement("td");
+        tdActions.style.textAlign = "right";
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "Supprimer";
+        deleteBtn.className = "secondary";
+        deleteBtn.style.fontSize = "0.75rem";
+        deleteBtn.style.padding = "4px 10px";
+        deleteBtn.onclick = () => {
+          allocations = allocations.filter((a) => a.id !== allocation.id);
+          saveAllocations(allocations);
+          renderAll();
+        };
+        tdActions.appendChild(deleteBtn);
+
+        tr.appendChild(tdPerson);
+        tr.appendChild(tdProject);
+        tr.appendChild(tdPercent);
+        tr.appendChild(tdCapacity);
+        tr.appendChild(tdStart);
+        tr.appendChild(tdEnd);
+        tr.appendChild(tdActions);
+
+        tbodyEl.appendChild(tr);
+      }
+    }
+
+    // --- Résumé par personne ---
+    const summaryListEl = document.getElementById("summary-list");
+    const summaryBadgeEl = document.getElementById("summary-badge");
+
+    function renderSummary() {
+      const byPerson = new Map();
+
+      for (const a of allocations) {
+        const key = a.person.trim();
+        if (!key) continue;
+        if (!byPerson.has(key)) {
+          byPerson.set(key, {
+            person: key,
+            totalPercent: 0,
+            capacity: 100,
+            projects: new Map(), // project -> sum percent
+          });
+        }
+        const entry = byPerson.get(key);
+        const p = Number(a.percent) || 0;
+        entry.totalPercent += p;
+
+        if (a.capacity) {
+          // On garde la plus petite capacité déclarée (par ex. 80 %)
+          entry.capacity = Math.min(entry.capacity, Number(a.capacity));
+        }
+
+        const projKey = a.project.trim();
+        const prevProj = entry.projects.get(projKey) || 0;
+        entry.projects.set(projKey, prevProj + p);
+      }
+
+      summaryListEl.innerHTML = "";
+
+      if (byPerson.size === 0) {
+        summaryListEl.innerHTML =
+          '<li class="muted">Ajoute des allocations pour voir la charge de chaque personne.</li>';
+        summaryBadgeEl.textContent = "0 personne";
+        return;
+      }
+
+      summaryBadgeEl.textContent = pluralize(byPerson.size, "personne", "personnes");
+
+      for (const entry of byPerson.values()) {
+        const li = document.createElement("li");
+        li.className = "summary-item";
+
+        const total = entry.totalPercent;
+        const capacity = entry.capacity || 100;
+        const utilization = (capacity > 0 ? (total / capacity) * 100 : total);
+
+        let tagText = `${Math.round(total)}% / ${capacity}%`;
+        let tagClass = "tag";
+        if (utilization > 100) {
+          tagClass += " over";
+          tagText += " (sur-alloué·e)";
+        } else if (utilization < 90) {
+          tagClass += " free";
+          tagText += ` (dispo ~${Math.round(capacity - total)}%)`;
+        }
+
+        const mainDiv = document.createElement("div");
+        mainDiv.className = "summary-main";
+
+        const personSpan = document.createElement("span");
+        personSpan.className = "summary-person";
+        personSpan.textContent = entry.person;
+
+        const projectsSpan = document.createElement("span");
+        projectsSpan.className = "summary-projects";
+
+        const projectChips = [];
+        for (const [projectName, pct] of entry.projects.entries()) {
+          projectChips.push(`${projectName} (${pct}%)`);
+        }
+        projectsSpan.textContent = projectChips.join(" · ");
+
+        mainDiv.appendChild(personSpan);
+        mainDiv.appendChild(projectsSpan);
+
+        const tag = document.createElement("span");
+        tag.className = tagClass;
+        tag.textContent = tagText;
+
+        li.appendChild(mainDiv);
+        li.appendChild(tag);
+
+        summaryListEl.appendChild(li);
+      }
+    }
+
+    function renderAll() {
+      renderTable();
+      renderSummary();
+    }
+
+    // --- Gestion du formulaire ---
+    const formEl = document.getElementById("allocation-form");
+    const resetBtn = document.getElementById("reset-btn");
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const person = document.getElementById("person").value.trim();
+      const project = document.getElementById("project").value.trim();
+      const percentStr = document.getElementById("percent").value;
+      const capacityStr = document.getElementById("capacity").value;
+      const start = document.getElementById("start").value;
+      const end = document.getElementById("end").value;
+
+      const percent = Number(percentStr);
+      if (!person || !project || Number.isNaN(percent)) {
+        alert("Merci de remplir au moins personne, projet et % du temps.");
+        return;
+      }
+      if (percent < 0 || percent > 150) {
+        alert("Le pourcentage doit être compris entre 0 et 150.");
+        return;
+      }
+
+      const newAllocation = {
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        person,
+        project,
+        percent,
+        capacity: capacityStr ? Number(capacityStr) : null,
+        start: start || null,
+        end: end || null,
+      };
+
+      allocations.push(newAllocation);
+      saveAllocations(allocations);
+      renderAll();
+      formEl.reset();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      formEl.reset();
+    });
+
+    // --- Filtre / recherche ---
+    const searchInputEl = document.getElementById("search-input");
+    searchInputEl.addEventListener("input", (e) => {
+      currentFilter = e.target.value || "";
+      renderTable();
+    });
+
+    // --- Vider toutes les données ---
+    const clearStorageBtn = document.getElementById("clear-storage-btn");
+    clearStorageBtn.addEventListener("click", () => {
+      if (confirm("Supprimer toutes les allocations stockées localement ?")) {
+        allocations = [];
+        saveAllocations(allocations);
+        renderAll();
+      }
+    });
+
+    // Premier rendu
+    renderAll();
+  </script>
+</body>
+</html>
